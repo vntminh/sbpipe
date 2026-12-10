@@ -87,4 +87,4 @@ echo '--- Stress test ---'
 sudo timeout -k 5s 90s "$log_dir/test_stress" | tee "$log_dir/stress.log"
 
 echo '--- Module lifecycle and intentional fault ---'
-bash run_step6.sh 2>&1 | tee "$log_dir/lifecycle_fault.log"
+bash test_lifecycle_and_fault.sh 2>&1 | tee "$log_dir/lifecycle_fault.log"
