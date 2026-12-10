@@ -1,0 +1,30 @@
+--- sbpipe.c
++++ sbpipe.c
+@@ -3,6 +3,7 @@
+ #include <linux/device.h>
+ #include <linux/fs.h>
+ #include <linux/init.h>
++#include <linux/jiffies.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
+@@ -100,6 +101,19 @@
+             mutex_unlock(&dev->lock);
+             return 0;
+         }
++
++        /* Intentional test fault: the writer needs the mutex we still hold. */
++        if (!(filp->f_flags & O_NONBLOCK)) {
++            ret = wait_event_interruptible_timeout(dev->read_wait,
++                                                   READ_ONCE(dev->used) ||
++                                                   !READ_ONCE(dev->writers),
++                                                   msecs_to_jiffies(2000));
++            mutex_unlock(&dev->lock);
++            if (ret <= 0)
++                return ret ? ret : -ETIMEDOUT;
++            continue;
++        }
++
+         mutex_unlock(&dev->lock);
+ 
+         if (filp->f_flags & O_NONBLOCK)
