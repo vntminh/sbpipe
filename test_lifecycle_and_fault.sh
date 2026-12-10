@@ -2,6 +2,7 @@
 set -euo pipefail
 export LC_ALL=C
 
+
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 if [[ ! -f "$project_dir/sbpipe.ko" || ! -r /sys/module/sbpipe/parameters/capacity ]]; then
     echo 'FAIL: build and load the original sbpipe.ko before running this script' >&2
